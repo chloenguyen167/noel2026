@@ -17,6 +17,8 @@
 <body>
 <canvas id="scene" role="img" aria-label="Cây thông Noel bằng ký tự đang xoay trong đêm tuyết, có đèn vàng, trái châu đỏ và ngôi sao vàng trên đỉnh"></canvas>
 <header><h1>Giáng sinh <span>an lành</span></h1></header>
+<button id="music" type="button" aria-pressed="false" aria-label="Nhạc nền"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+<aside id="player" aria-label="Trình phát nhạc nền"><div class="video"><div id="yt"></div></div><p id="note" role="status" hidden>Chạm ▶ để nghe</p><button id="swap" type="button"></button></aside>
 <main id="gifts" aria-label="Năm hộp quà"></main>
 <footer><p id="hint" role="status">Phép màu đang dựng cây thông…</p><button id="skip" type="button">Bỏ qua</button></footer>
 <dialog id="dlg" aria-labelledby="title">
@@ -28,5 +30,6 @@
 </dialog>
 <noscript>Trang này cần JavaScript để dựng cây thông.</noscript>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/music.js"></script>
 </body>
 </html>
