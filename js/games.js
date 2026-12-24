@@ -1,4 +1,4 @@
-import { clamp, ease, hash } from './ascii.js';
+import { clamp, ease, hash } from './ascii.js?v=5';
 const TAU = Math.PI * 2;
 const disc = (g, x, y, r, r2 = r) => { g.beginPath(); g.ellipse(x, y, Math.max(0, r), Math.max(0, r2), 0, 0, TAU); g.fill(); };
 const tri = (g, ...p) => { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(p[4], p[5]); g.closePath(); g.fill(); };

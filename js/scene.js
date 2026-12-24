@@ -1,5 +1,5 @@
 // Đêm tuyết, cây thông 3D, ngôi sao và 5 hộp quà.
-import { hash, clamp, ease, REDUCED } from './ascii.js';
+import { hash, clamp, ease, REDUCED } from './ascii.js?v=5';
 const cc = s => [...s].map(c => c.charCodeAt(0));
 const NEEDLE = cc('VWXxvxv&%*xVXWv&x+'), GAR = cc('~+=o*-+~+='), TRUNK = cc('HHH|H|'), BOX = cc('#%&XW#8#'), SPARK = cc('*+*.');
 const AT = 64, HASHC = 35, STAR = 42, O = 79, TAU = Math.PI * 2;

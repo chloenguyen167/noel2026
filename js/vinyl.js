@@ -1,5 +1,5 @@
 // Đĩa than bằng ký tự: vẽ đĩa lên Painter rồi in từng ô thành chữ, nền trong suốt.
-import { Painter, REDUCED } from './ascii.js';
+import { Painter, REDUCED } from './ascii.js?v=5';
 const TAU = Math.PI * 2;
 export function vinyl(cv, state) { // state() -> { on, track }
   const c = cv.getContext('2d'), a = { cols: 0, rows: 0, cw: 0, ch: 0, glow() { } }, p = new Painter(a);

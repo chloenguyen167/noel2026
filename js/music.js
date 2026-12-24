@@ -1,6 +1,6 @@
 // Nhạc nền: mặc định phát file mp3, kèm một hộp nhạc tự tổng hợp để đổi bài / dự phòng.
-import { MUSIC } from './content.js';
-import { vinyl } from './vinyl.js';
+import { MUSIC } from './content.js?v=5';
+import { vinyl } from './vinyl.js?v=5';
 const $ = s => document.querySelector(s), btn = $('#music'), swap = $('#swap');
 const store = { get: k => { try { return localStorage.getItem(k); } catch { } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 let on = true, track = (store.get('noel-track') || MUSIC.first) === 'box' ? 'box' : 'file', failed = false;

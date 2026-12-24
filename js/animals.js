@@ -1,6 +1,6 @@
 // Gấu mèo nhảy múa và mèo mướp ngố. Hai con dùng chung một bộ khung, khác lông, tai, đuôi và động tác.
 // Gốc toạ độ của khung: giữa hai chân, mặt đất y = 0, cao khoảng 215.
-import { REDUCED, clamp } from './ascii.js';
+import { REDUCED, clamp } from './ascii.js?v=5';
 const { sin, cos, PI, abs } = Math, TAU = PI * 2;
 const oval = (g, x, y, rx, ry = rx, r = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, TAU); g.fill(); };
 const tri = (g, ...p) => { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.lineTo(p[4], p[5]); g.closePath(); g.fill(); };

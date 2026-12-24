@@ -1,6 +1,6 @@
-import { Ascii, Painter, REDUCED, clamp } from './ascii.js';
-import { Scene, READY } from './scene.js';
-import { VIEWS } from './views.js';
+import { Ascii, Painter, REDUCED, clamp } from './ascii.js?v=5';
+import { Scene, READY } from './scene.js?v=5';
+import { VIEWS } from './views.js?v=5';
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 const NAMES = ['Lời chúc', 'Ném tuyết', 'iPhone 18 Pro', 'Nặn người tuyết', 'Lời chúc'];
 const scene = new Scene(new Ascii($('#scene'))), box = $('#gifts'), dlg = $('#dlg');

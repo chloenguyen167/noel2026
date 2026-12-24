@@ -1,8 +1,8 @@
 // Nội dung bên trong hộp quà. Mỗi view: { hud, panel, frame(g,t,dt,W,H), pointer(type,x,y), key(e) }
-import { REDUCED, clamp, hash } from './ascii.js';
-import { WISHES, PHONE } from './content.js';
-import { raccoon, tabby } from './animals.js';
-import { snowballGame, snowmanGame } from './games.js';
+import { REDUCED, clamp, hash } from './ascii.js?v=5';
+import { WISHES, PHONE } from './content.js?v=5';
+import { raccoon, tabby } from './animals.js?v=5';
+import { snowballGame, snowmanGame } from './games.js?v=5';
 const TAU = Math.PI * 2;
 const night = (a, t) => { // tuyết nền
   for (let i = 0; i < a.cols * a.rows * .012; i++) {
