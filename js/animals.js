@@ -7,7 +7,7 @@ const tri = (g, ...p) => { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p
 const line = (g, w, ...p) => { g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); p.length > 4 ? g.quadraticCurveTo(p[2], p[3], p[4], p[5]) : g.lineTo(p[2], p[3]); g.stroke(); };
 
 const RACCOON = { cat: false, fur: '#8492ab', light: '#eef2f8', dark: '#3d475d', paw: '#5d6982', ring: '#525d74', ear: '#dfe5ef', scarf: '#2fae66', eye: '#ffffff', tailW: 31 };
-const TABBY = { cat: true, fur: '#c08a4c', light: '#fff0d6', dark: '#6b3f1c', paw: '#fff0d6', ring: '#74451f', ear: '#ff9fa0', scarf: '#e23a48', eye: '#b9f26a', tailW: 17 };
+const TABBY = { cat: true, fur: '#565b67', light: '#a8adb9', dark: '#22242c', paw: '#8a909d', ring: '#343842', ear: '#c98a93', scarf: '#e23a48', eye: '#b9f26a', tailW: 17 };
 
 // Tư thế: arm/leg là góc (0 = buông xuống, dương = dang ra ngoài), sx = lật khi xoay người.
 const REST = { x: 0, y: 0, rot: 0, sx: 1, sq: 0, hip: 0, head: 0, hx: 0, hy: 0, aL: .5, aR: .5, lL: 0, lR: 0, tail: 0, hat: 0, flop: 0, open: 1, wink: 0, cross: 0, tongue: 0, mouth: 0, look: 0 };
@@ -25,7 +25,7 @@ function limb(g, s, x, y, a, len, w) {
 function eyes(g, s, p) {
   for (const k of [-1, 1]) {
     const o = k < 0 ? p.open * (1 - p.wink) : p.open, x = k * 21, y = -2;
-    if (o < .3) { g.strokeStyle = s.cat ? '#4a2a12' : '#ffffff'; line(g, 4.5, x - 9, y + 3, x, y - 9, x + 9, y + 3); continue; }
+    if (o < .3) { g.strokeStyle = s.cat ? '#15171d' : '#ffffff'; line(g, 4.5, x - 9, y + 3, x, y - 9, x + 9, y + 3); continue; }
     g.fillStyle = s.eye; oval(g, x, y, 11, 12 * o); g.fillStyle = '#11131c'; const dx = p.look * 4 - k * p.cross * 6; oval(g, x + dx, y + 1, s.cat ? 5.5 : 7, 8.5 * o); g.fillStyle = '#ffffff'; oval(g, x + dx + 2.5, y - 3, 2.6);
   }
 }

@@ -1,8 +1,9 @@
 // Nhạc nền: mặc định phát file mp3, kèm một hộp nhạc tự tổng hợp để đổi bài / dự phòng.
 import { MUSIC } from './content.js';
+import { vinyl } from './vinyl.js';
 const $ = s => document.querySelector(s), btn = $('#music'), swap = $('#swap');
 const store = { get: k => { try { return localStorage.getItem(k); } catch { } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
-let on = false, track = (store.get('noel-track') || MUSIC.first) === 'box' ? 'box' : 'file', failed = false;
+let on = true, track = (store.get('noel-track') || MUSIC.first) === 'box' ? 'box' : 'file', failed = false;
 
 /* ---------- hộp nhạc: Jingle Bells (1857) ---------- */
 const N = { G: 67, A: 69, B: 71, C: 72, D: 74, E: 76, F: 77, g: 79, a: 81 };
@@ -45,26 +46,32 @@ function filePlay() {
     if (!route) { route = ac.createGain(); ac.createMediaElementSource(audio).connect(route).connect(ac.destination); }
     route.gain.cancelScheduledValues(0); route.gain.setValueAtTime(0, ac.currentTime); route.gain.linearRampToValueAtTime(MUSIC.volume / 100, ac.currentTime + 2.5);
   } catch { audio.volume = MUSIC.volume / 100; }
-  audio.play().catch(e => { if (e.name !== 'AbortError') fileFail(); });
+  audio.play().catch(e => { if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') fileFail(); });
 }
 function fileStop() { audio.pause(); }
 function fileFail() { failed = true; if (track === 'file') { track = 'box'; if (on) boxPlay(); draw(); } }
 audio.onerror = fileFail;
 
+const disk = vinyl(swap.querySelector('canvas'), () => ({ on, track }));
 function draw() {
-  btn.setAttribute('aria-pressed', on); btn.title = on ? 'Tắt nhạc' : 'Bật nhạc'; swap.classList.toggle('spin', on); swap.dataset.track = track;
+  btn.setAttribute('aria-pressed', on); btn.title = on ? 'Tắt nhạc' : 'Bật nhạc';
   const other = track === 'file' ? 'Hộp nhạc' : MUSIC.title; const say = on ? 'Đổi nhạc sang ' + other : 'Bật nhạc'; swap.title = say; swap.setAttribute('aria-label', say);
-  swap.hidden = failed;
+  swap.hidden = failed; disk.redraw();
 }
 const play = () => track === 'file' ? filePlay() : boxPlay(), stop = () => { fileStop(); boxStop(); };
 function set(v) { on = v; draw(); v ? play() : stop(); }
-btn.onclick = () => { set(!on); store.set('noel-music', on ? 'on' : 'off'); };
+btn.onclick = () => { if (on && !sounding()) play(); else set(!on); }; // đang chờ được phép phát thì lần bấm đầu là để phát
 // Đĩa than: đang tắt thì bật nhạc, đang phát thì đổi bài.
-swap.onclick = () => { if (!on) { btn.click(); return; } stop(); track = track === 'file' ? 'box' : 'file'; store.set('noel-track', track); draw(); play(); };
-// Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên.
-const first = e => { if (e.type === 'keydown' && ['Tab', 'Escape', 'Shift'].includes(e.key)) return; removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (!on && store.get('noel-music') !== 'off' && !btn.contains(e.target) && !swap.contains(e.target)) set(true); };
-addEventListener('pointerup', first, true); addEventListener('keydown', first, true);
+swap.onclick = () => { if (!on || !sounding()) { set(true); return; } stop(); track = track === 'file' ? 'box' : 'file'; store.set('noel-track', track); draw(); play(); };
+// Vào trang là phát luôn. Nếu trình duyệt chặn tự phát tiếng thì phát ngay ở lần chạm / bấm phím đầu tiên.
+const sounding = () => ac?.state === 'running' && (track === 'file' ? !audio.paused : !!timer);
+const EV = ['pointerup', 'touchend', 'click', 'keydown'];
+const wake = e => {
+  if (sounding()) { EV.forEach(n => removeEventListener(n, wake, true)); return; }
+  if (on && !btn.contains(e.target) && !swap.contains(e.target)) play();
+};
+EV.forEach(n => addEventListener(n, wake, true));
 document.addEventListener('visibilitychange', () => { if (on) document.hidden ? stop() : play(); });
-draw();
-export const state = () => ({ on, track, failed, file: !audio.paused, at: audio.currentTime, gain: route?.gain.value, ac: ac?.state, box: !!timer });
+draw(); play();
+export const state = () => ({ on, track, failed, file: !audio.paused, at: audio.currentTime, gain: route?.gain.value, ac: ac?.state, box: !!timer, angle: disk.angle() });
 export const seek = s => { audio.currentTime = s; };
