@@ -1,8 +1,8 @@
-// Nhạc nền: mặc định phát từ YouTube, kèm một hộp nhạc tự tổng hợp để đổi bài / dự phòng.
+// Nhạc nền: mặc định phát file mp3, kèm một hộp nhạc tự tổng hợp để đổi bài / dự phòng.
 import { MUSIC } from './content.js';
-const $ = s => document.querySelector(s), btn = $('#music'), card = $('#player'), swap = $('#swap'), note = $('#note');
+const $ = s => document.querySelector(s), btn = $('#music'), swap = $('#swap');
 const store = { get: k => { try { return localStorage.getItem(k); } catch { } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
-let on = false, track = (store.get('noel-track') || MUSIC.first) === 'box' ? 'box' : 'yt', yt = null, ytReady = false, failed = false, fade = 0, watch = 0;
+let on = false, track = (store.get('noel-track') || MUSIC.first) === 'box' ? 'box' : 'file', failed = false;
 
 /* ---------- hộp nhạc: Jingle Bells (1857) ---------- */
 const N = { G: 67, A: 69, B: 71, C: 72, D: 74, E: 76, F: 77, g: 79, a: 81 };
@@ -22,8 +22,8 @@ function ping(m, t, v) {
   }
 }
 function boxPlay() {
-  if (!ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain();
+  if (!out) {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain();
     const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); d.delayTime.value = .27; fb.gain.value = .32; wet.gain.value = .3;
     out.connect(ac.destination); out.connect(d); d.connect(fb).connect(d); d.connect(wet).connect(ac.destination);
   }
@@ -33,45 +33,37 @@ function boxPlay() {
     while (t0 + SONG[idx][0] * BEAT < ac.currentTime + 1.5) { const [b, m, v] = SONG[idx]; ping(m, Math.max(ac.currentTime, t0 + b * BEAT), v); if (++idx === SONG.length) { idx = 0; t0 += LEN + BEAT * 2; } }
   }, 250);
 }
-function boxStop() { clearInterval(timer); timer = 0; if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(() => { if (!timer) ac.suspend(); }, 400); } }
+function boxStop() { clearInterval(timer); timer = 0; if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(() => { if (!timer && audio.paused) ac.suspend(); }, 400); } }
 
-/* ---------- YouTube ---------- */
-function loadYT() {
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = ytFail; document.head.append(s);
-  window.onYouTubeIframeAPIReady = () => {
-    yt = new YT.Player('yt', {
-      host: 'https://www.youtube-nocookie.com', videoId: MUSIC.youtube, width: '100%', height: '100%',
-      playerVars: { playsinline: 1, controls: 1, rel: 0, start: MUSIC.start },
-      events: {
-        onReady: () => { ytReady = true; yt.getIframe().title = MUSIC.title; if (on && track === 'yt') ytPlay(); },
-        onStateChange: e => { const want = on && track === 'yt' && !document.hidden; card.dataset.song = e.data === 1; if (e.data === 0 && want) { yt.seekTo(0); yt.playVideo(); } if (e.data === 1) { note.hidden = true; if (!want) yt.pauseVideo(); } },
-        onError: ytFail,
-      },
-    });
-  };
+/* ---------- file nhạc ---------- */
+const audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.src = MUSIC.file;
+let route = null;
+function filePlay() {
+  // Đi qua Web Audio để chỉnh được âm lượng cả trên iPhone (iOS bỏ qua audio.volume).
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    if (!route) { route = ac.createGain(); ac.createMediaElementSource(audio).connect(route).connect(ac.destination); }
+    route.gain.cancelScheduledValues(0); route.gain.setValueAtTime(0, ac.currentTime); route.gain.linearRampToValueAtTime(MUSIC.volume / 100, ac.currentTime + 2.5);
+  } catch { audio.volume = MUSIC.volume / 100; }
+  audio.play().catch(e => { if (e.name !== 'AbortError') fileFail(); });
 }
-function ytPlay() {
-  if (!ytReady) return; clearInterval(fade); let v = 4; yt.setVolume(v); yt.playVideo();
-  fade = setInterval(() => { v += 2; yt.setVolume(Math.min(v, MUSIC.volume)); if (v >= MUSIC.volume) clearInterval(fade); }, 120);
-  clearTimeout(watch); watch = setTimeout(() => { const s = yt.getPlayerState(); if (!on || track !== 'yt' || s === 1) return; const t = yt.getCurrentTime(); setTimeout(() => { if (!on || track !== 'yt' || yt.getPlayerState() === 1) return; note.textContent = yt.getCurrentTime() > t ? 'YouTube đang phát quảng cáo' : 'Chạm ▶ để nghe'; note.hidden = false; }, 700); }, 2500); // iOS có thể bắt chạm thẳng vào khung
-}
-function ytStop() { clearInterval(fade); clearTimeout(watch); if (ytReady) yt.pauseVideo(); }
-// Lỗi 5 là lỗi phát tạm thời: chuyển sang hộp nhạc nhưng vẫn cho quay lại; các lỗi khác là không phát được.
-function ytFail(e) { clearInterval(fade); clearTimeout(watch); if (e?.data !== 5) failed = true; if (track === 'yt') { track = 'box'; if (on) boxPlay(); draw(); } }
+function fileStop() { audio.pause(); }
+function fileFail() { failed = true; if (track === 'file') { track = 'box'; if (on) boxPlay(); draw(); } }
+audio.onerror = fileFail;
 
 function draw() {
   btn.setAttribute('aria-pressed', on); btn.title = on ? 'Tắt nhạc' : 'Bật nhạc';
-  card.dataset.on = on; card.inert = !on; card.dataset.track = track; swap.hidden = failed;
-  const other = track === 'yt' ? 'Hộp nhạc' : MUSIC.title; swap.textContent = other; swap.setAttribute('aria-label', 'Đổi nhạc sang ' + other); if (!on || track === 'box') note.hidden = true;
+  const other = track === 'file' ? 'Hộp nhạc' : MUSIC.title; swap.textContent = other; swap.setAttribute('aria-label', 'Đổi nhạc sang ' + other);
+  swap.hidden = !on || failed;
 }
-const play = () => track === 'yt' ? ytPlay() : boxPlay(), stop = () => { ytStop(); boxStop(); };
+const play = () => track === 'file' ? filePlay() : boxPlay(), stop = () => { fileStop(); boxStop(); };
 function set(v) { on = v; draw(); v ? play() : stop(); }
 btn.onclick = () => { set(!on); store.set('noel-music', on ? 'on' : 'off'); };
-swap.onclick = () => { stop(); track = track === 'yt' ? 'box' : 'yt'; store.set('noel-track', track); draw(); play(); };
+swap.onclick = () => { stop(); track = track === 'file' ? 'box' : 'file'; store.set('noel-track', track); draw(); play(); };
 // Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên.
 const first = e => { if (e.type === 'keydown' && ['Tab', 'Escape', 'Shift'].includes(e.key)) return; removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (!on && store.get('noel-music') !== 'off' && !btn.contains(e.target)) set(true); };
 addEventListener('pointerup', first, true); addEventListener('keydown', first, true);
 document.addEventListener('visibilitychange', () => { if (on) document.hidden ? stop() : play(); });
-draw(); setTimeout(loadYT, 600);
-export const state = () => ({ on, track, failed, ytReady, yt: ytReady ? yt.getPlayerState() : null, vol: ytReady ? yt.getVolume() : null, at: ytReady ? yt.getCurrentTime() : null, ac: ac?.state, box: !!timer });
-export const seek = s => yt.seekTo(s);
+draw();
+export const state = () => ({ on, track, failed, file: !audio.paused, at: audio.currentTime, gain: route?.gain.value, ac: ac?.state, box: !!timer });
+export const seek = s => { audio.currentTime = s; };

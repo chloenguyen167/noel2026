@@ -5,6 +5,6 @@ export const WISHES = [
 ];
 export const PHONE = { title: 'iPhone 18 Pro', text: 'Màu bạc, vỏ làm từ 100% ký tự. Không cần sạc, không sợ rơi vỡ. Kéo để xoay máy.' };
 
-// Nhạc nền: youtube là mã video sau "watch?v=", start là giây bắt đầu, volume từ 0 đến 100.
-// first: bài phát đầu tiên, 'youtube' hoặc 'box' (hộp nhạc Jingle Bells, không có quảng cáo).
-export const MUSIC = { title: 'Jingle Bell Rock', youtube: 'Z0ajuTaHBtM', start: 7, volume: 28, first: 'youtube' };
+// Nhạc nền: file là đường dẫn tới file nhạc, volume từ 0 đến 100.
+// first: bài phát đầu tiên, 'file' hoặc 'box' (hộp nhạc Jingle Bells tự tổng hợp).
+export const MUSIC = { title: 'Jingle Bell Rock', file: 'music/jingle-bell-rock.mp3', volume: 30, first: 'file' };
