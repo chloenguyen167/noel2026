@@ -1,9 +1,9 @@
 // Sửa lời chúc ở đây.
 export const WISHES = [
-  { title: 'Gửi bạn, đêm Giáng sinh', text: 'Chúc bạn một mùa Giáng sinh thật ấm: có người để ôm, có món ngon chờ sẵn trên bàn, và một đêm ngủ thật sâu không cần đặt báo thức.' },
-  { title: 'Gửi bạn, năm 2027', text: 'Chúc năm mới đối xử với bạn thật dịu dàng. Điều bạn đang cố gắng sẽ dần thành hình, như cái cây ngoài kia: lớn lên từ những ký tự rất nhỏ.' },
+  'Chúc em một mùa noel thật ấm áp, khoẻ mạnh và có thêm thật nhiều, thật nhiều niềm vui mới hơn nữa.',
+  'Giáng sinh nhà tui với bà đón thêm thành viên mới nè. Bé Bò ngoan ngoan, khỏe mạnh nhaaa',
 ];
-export const PHONE = { title: 'iPhone 18 Pro', text: 'Màu bạc, vỏ làm từ 100% ký tự. Không cần sạc, không sợ rơi vỡ. Kéo để xoay máy.' };
+export const PHONE = { title: 'Iphone 18 pro 256GB', text: 'Cái nì là quà dáng xinh đã tặng em trước rồi á' };
 
 // Nhạc nền: file là đường dẫn tới file nhạc, volume từ 0 đến 100.
 // first: bài phát đầu tiên, 'file' hoặc 'box' (hộp nhạc Jingle Bells tự tổng hợp).

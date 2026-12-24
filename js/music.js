@@ -52,16 +52,17 @@ function fileFail() { failed = true; if (track === 'file') { track = 'box'; if (
 audio.onerror = fileFail;
 
 function draw() {
-  btn.setAttribute('aria-pressed', on); btn.title = on ? 'Tắt nhạc' : 'Bật nhạc';
-  const other = track === 'file' ? 'Hộp nhạc' : MUSIC.title; swap.textContent = other; swap.setAttribute('aria-label', 'Đổi nhạc sang ' + other);
-  swap.hidden = !on || failed;
+  btn.setAttribute('aria-pressed', on); btn.title = on ? 'Tắt nhạc' : 'Bật nhạc'; swap.classList.toggle('spin', on); swap.dataset.track = track;
+  const other = track === 'file' ? 'Hộp nhạc' : MUSIC.title; const say = on ? 'Đổi nhạc sang ' + other : 'Bật nhạc'; swap.title = say; swap.setAttribute('aria-label', say);
+  swap.hidden = failed;
 }
 const play = () => track === 'file' ? filePlay() : boxPlay(), stop = () => { fileStop(); boxStop(); };
 function set(v) { on = v; draw(); v ? play() : stop(); }
 btn.onclick = () => { set(!on); store.set('noel-music', on ? 'on' : 'off'); };
-swap.onclick = () => { stop(); track = track === 'file' ? 'box' : 'file'; store.set('noel-track', track); draw(); play(); };
+// Đĩa than: đang tắt thì bật nhạc, đang phát thì đổi bài.
+swap.onclick = () => { if (!on) { btn.click(); return; } stop(); track = track === 'file' ? 'box' : 'file'; store.set('noel-track', track); draw(); play(); };
 // Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên.
-const first = e => { if (e.type === 'keydown' && ['Tab', 'Escape', 'Shift'].includes(e.key)) return; removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (!on && store.get('noel-music') !== 'off' && !btn.contains(e.target)) set(true); };
+const first = e => { if (e.type === 'keydown' && ['Tab', 'Escape', 'Shift'].includes(e.key)) return; removeEventListener('pointerup', first, true); removeEventListener('keydown', first, true); if (!on && store.get('noel-music') !== 'off' && !btn.contains(e.target) && !swap.contains(e.target)) set(true); };
 addEventListener('pointerup', first, true); addEventListener('keydown', first, true);
 document.addEventListener('visibilitychange', () => { if (on) document.hidden ? stop() : play(); });
 draw();

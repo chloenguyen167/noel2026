@@ -18,7 +18,7 @@ export class Scene {
     const want = clamp(H / (tall ? 128 : 112), small && !tall ? 5 : 6, 12);
     if (!a.resize(W, H, want)) return;
     const row = Math.min(W - 28, tall ? 620 : H * .95), slot = row / 5;
-    const gw = Math.min(slot * .76, H * .13), gh = gw * .82, bottom = H - (tall ? 94 : small ? 34 : 58);
+    const gw = Math.min(slot * .76, H * .13), gh = gw * .82, bottom = H - (tall ? 52 : small ? 24 : 40);
     const top = tall ? Math.max(92, H * .125) : small ? 8 : 26;
     const ground = bottom - gh * (tall ? 1.02 : .98);
     const starR = clamp(H * .052, 19, 60), y1 = top + starR * 1.75;
@@ -63,7 +63,6 @@ export class Scene {
     for (let i = 0; i < n; i++) { const an = Math.random() * TAU, v = (.25 + Math.random()) * sp * this.L.H * .22; this.bursts.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0, l: .7 + Math.random() * .8, col, g: sp < 0 ? 0 : 60 }); }
   }
   openGift(i) { const g = this.gifts[i], b = this.L.gifts[i]; g.open = true; g.hop = 0; this.burst(b.x, b.y - b.h, 44, GIFT_COLORS[i][1], .8); }
-  replay() { this.t = 0; this.starred = false; this.bursts = []; this.gifts.forEach(g => g.open = false); }
   frame(dt) {
     const { a, L } = this; this.t += dt; const t = this.t; a.clear();
     this.sky(t, dt); this.tree(t); this.star(t);

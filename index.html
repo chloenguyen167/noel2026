@@ -3,33 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Giáng sinh an lành 2026</title>
+<title>Merry Christmas 2026</title>
 <meta name="description" content="Một cây thông Noel dựng lên từ hàng nghìn ký tự trong đêm tuyết, và 5 hộp quà đang chờ bạn mở.">
-<meta property="og:title" content="Giáng sinh an lành 2026">
+<meta property="og:title" content="Merry Christmas 2026">
 <meta property="og:description" content="Một cây thông Noel dựng từ ký tự, và 5 hộp quà đang chờ bạn mở.">
 <meta name="theme-color" content="#020409">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Grenze+Gotisch:wght@500&family=JetBrains+Mono:wght@600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="scene" role="img" aria-label="Cây thông Noel bằng ký tự đang xoay trong đêm tuyết, có đèn vàng, trái châu đỏ và ngôi sao vàng trên đỉnh"></canvas>
-<header><h1>Giáng sinh <span>an lành</span></h1></header>
+<header><h1 lang="en">Merry Christmas</h1></header>
 <button id="music" type="button" aria-pressed="false" aria-label="Nhạc nền"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
-<button id="swap" type="button" hidden></button>
+<button id="swap" type="button"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#10131c" stroke="#4a5673"/><g fill="none" stroke="#39435c"><circle cx="22" cy="22" r="17.5"/><circle cx="22" cy="22" r="14.5"/><circle cx="22" cy="22" r="11.5"/></g><path d="M22 22 12 4.6A20 20 0 0 1 20 2.1ZM22 22 32 39.4A20 20 0 0 1 24 41.9Z" fill="#fff" opacity=".28"/><circle class="label" cx="22" cy="22" r="8.5"/><path d="M17.5 19.5h9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="22" r="1.7" fill="#020409"/></svg></button>
 <main id="gifts" aria-label="Năm hộp quà"></main>
-<footer><p id="hint" role="status">Phép màu đang dựng cây thông…</p><button id="skip" type="button">Bỏ qua</button></footer>
-<dialog id="dlg" aria-labelledby="title">
+<dialog id="dlg">
   <div class="sheet">
-    <div class="top"><h2 id="title"></h2><button id="close" type="button">Đóng</button></div>
+    <button id="close" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <div id="stage"><canvas id="view"></canvas><div id="hud"></div></div>
     <div id="panel"></div>
   </div>
 </dialog>
 <noscript>Trang này cần JavaScript để dựng cây thông.</noscript>
-<script type="module" src="js/main.js"></script>
-<script type="module" src="js/music.js"></script>
+<script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/music.js?v=3"></script>
 </body>
 </html>

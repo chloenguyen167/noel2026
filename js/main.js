@@ -1,32 +1,29 @@
 import { Ascii, Painter, REDUCED, clamp } from './ascii.js';
-import { Scene, READY, GIFTS_AT } from './scene.js';
+import { Scene, READY } from './scene.js';
 import { VIEWS } from './views.js';
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 const NAMES = ['Lời chúc', 'Ném tuyết', 'iPhone 18 Pro', 'Nặn người tuyết', 'Lời chúc'];
-const scene = new Scene(new Ascii($('#scene'))), box = $('#gifts'), dlg = $('#dlg'), skip = $('#skip'), hint = $('#hint');
+const scene = new Scene(new Ascii($('#scene'))), box = $('#gifts'), dlg = $('#dlg');
 const btns = NAMES.map((_, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'gift'; b.setAttribute('aria-label', `Mở hộp quà ${i + 1}`); b.innerHTML = '<span></span>';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'gift'; b.setAttribute('aria-label', `Mở hộp quà ${i + 1}`);
   const g = scene.gifts[i], on = v => () => g.want = v;
   b.onpointerenter = on(1); b.onpointerleave = on(0); b.onfocus = on(1); b.onblur = on(0);
   b.onclick = () => { if (busy) return; busy = true; scene.openGift(i); label(i); setTimeout(() => { busy = false; open(i); }, REDUCED ? 0 : 620); };
   box.append(b); return b;
 });
 let busy = false, ready = false, frozen = Q.has('t');
-const label = i => { btns[i].firstChild.textContent = NAMES[i]; btns[i].setAttribute('aria-label', `Mở lại hộp quà ${i + 1}: ${NAMES[i]}`); btns[i].classList.add('seen'); };
+const label = i => { btns[i].setAttribute('aria-label', `Mở lại hộp quà ${i + 1}: ${NAMES[i]}`); };
 function layout() {
   scene.layout(innerWidth, innerHeight);
   scene.giftRects().forEach((r, i) => { const s = btns[i].style, h = r.h * 1.4, w = Math.max(44, r.w + 8); s.left = r.x - w / 2 + 'px'; s.top = r.y - h + 'px'; s.width = w + 'px'; s.height = h + 'px'; });
 }
 function setReady(v) {
-  if (v === ready) return; ready = v; document.body.classList.toggle('ready', v); box.inert = !v;
-  skip.textContent = v ? 'Dựng lại cây' : 'Bỏ qua'; hint.textContent = v ? 'Chạm vào một hộp quà để mở. Kéo cây để xoay.' : 'Phép màu đang dựng cây thông…';
+  if (v === ready) return; ready = v; box.inert = !v;
 }
-const jump = () => { if (scene.t < GIFTS_AT - .8) scene.t = GIFTS_AT - .8; };
-skip.onclick = () => { if (ready) { scene.replay(); setReady(false); btns.forEach(b => { b.firstChild.textContent = ''; b.classList.remove('seen'); }); if (REDUCED) scene.t = READY + 2; } else jump(); };
-let px = null, moved = 0; const cv = $('#scene');
-cv.onpointerdown = e => { px = e.clientX; moved = 0; };
-addEventListener('pointermove', e => { if (px === null) return; const d = e.clientX - px; px = e.clientX; moved += Math.abs(d); scene.drag -= d * .009; });
-addEventListener('pointerup', () => { if (px !== null && moved < 6 && !ready) jump(); px = null; });
+let px = null; const cv = $('#scene');
+cv.onpointerdown = e => { px = e.clientX; };
+addEventListener('pointermove', e => { if (px === null) return; const d = e.clientX - px; px = e.clientX; scene.drag -= d * .009; });
+addEventListener('pointerup', () => px = null);
 addEventListener('pointercancel', () => px = null);
 
 /* vòng lặp cảnh chính: ~36 khung/giây, dừng khi đang mở quà */
@@ -49,7 +46,7 @@ function decode(node, text, delay) { // chữ chạy loạn rồi hiện dần
 }
 function open(i) {
   back = btns[i]; view = VIEWS[i](); vt = 0; dlg.dataset.kind = view.wide ? 'game' : 'card';
-  $('#title').textContent = view.title; hud.innerHTML = view.hud || ''; panel.innerHTML = view.panel || ''; vc.style.cursor = view.cursor || '';
+  dlg.setAttribute('aria-label', view.title); hud.innerHTML = view.hud || ''; panel.innerHTML = view.panel || ''; vc.style.cursor = view.cursor || '';
   dlg.showModal(); va ||= new Ascii(vc, [.012, .024, .05]); vp ||= new Painter(va);
   view.mount?.(dlg); panel.querySelectorAll('[data-decode]').forEach((n, k) => decode(n, view.texts[k], 200 + k * 500));
   vl = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(vloop);
