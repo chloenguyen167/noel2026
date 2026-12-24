@@ -56,7 +56,8 @@ function ytPlay() {
   clearTimeout(watch); watch = setTimeout(() => { const s = yt.getPlayerState(); if (!on || track !== 'yt' || s === 1) return; const t = yt.getCurrentTime(); setTimeout(() => { if (!on || track !== 'yt' || yt.getPlayerState() === 1) return; note.textContent = yt.getCurrentTime() > t ? 'YouTube đang phát quảng cáo' : 'Chạm ▶ để nghe'; note.hidden = false; }, 700); }, 2500); // iOS có thể bắt chạm thẳng vào khung
 }
 function ytStop() { clearInterval(fade); clearTimeout(watch); if (ytReady) yt.pauseVideo(); }
-function ytFail() { failed = true; if (track === 'yt') { track = 'box'; if (on) boxPlay(); draw(); } }
+// Lỗi 5 là lỗi phát tạm thời: chuyển sang hộp nhạc nhưng vẫn cho quay lại; các lỗi khác là không phát được.
+function ytFail(e) { clearInterval(fade); clearTimeout(watch); if (e?.data !== 5) failed = true; if (track === 'yt') { track = 'box'; if (on) boxPlay(); draw(); } }
 
 function draw() {
   btn.setAttribute('aria-pressed', on); btn.title = on ? 'Tắt nhạc' : 'Bật nhạc';
