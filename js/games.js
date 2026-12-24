@@ -12,14 +12,14 @@ function sky(a, t) { for (let i = 0; i < a.cols * a.rows * .011; i++) { const h 
 
 /* ---------- Ném tuyết ---------- */
 export function snowballGame() {
-  const TIME = 40; let state = 'ready', left = TIME, score = 0, combo = 0, T = [], balls = [], bits = [], pops = [], next = 0, cool = 0, aim = null, W = 0, H = 0, el, best = 0;
+  const TIME = 40; let state = 'ready', left = TIME, score = 0, combo = 0, T = [], balls = [], bits = [], pops = [], next = 0, cool = 0, aim = null, W = 0, H = 0, el, best = 0, ended = -1e4;
   try { best = +localStorage.getItem('noel-best') || 0; } catch { }
   const K = { man: { p: 1, w: 26, h: 78 }, bell: { p: 3, w: 23, h: 46 }, santa: { p: -2, w: 27, h: 82 } };
   const size = o => Math.min(W / 420, H / 330, 1.7) * [.72, .92, 1.15][o.lane];
   const laneY = l => H * [.5, .68, .88][l];
   const hud = () => { if (!el) return; el.querySelector('#s').textContent = score; el.querySelector('#t').textContent = Math.ceil(left); el.querySelector('#b').textContent = best; };
   const start = () => { state = 'play'; left = TIME; score = combo = 0; T = []; balls = []; bits = []; pops = []; next = 0; el.querySelector('.over').hidden = true; hud(); };
-  const finish = () => { state = 'over'; const rec = score > best; best = Math.max(best, score); try { localStorage.setItem('noel-best', best); } catch { } const o = el.querySelector('.over'); o.hidden = false; o.querySelector('strong').textContent = `${score} điểm`; o.querySelector('span').textContent = rec ? 'Kỷ lục mới của bạn!' : score > 0 ? 'Tay ném không tệ. Thử phá kỷ lục nhé?' : 'Lạnh tay quá phải không? Thử lại nào.'; o.querySelector('button').textContent = 'Chơi lại'; o.querySelector('button').focus({ preventScroll: true }); hud(); };
+  const finish = () => { state = 'over'; ended = performance.now(); const rec = score > best; best = Math.max(best, score); try { localStorage.setItem('noel-best', best); } catch { } const o = el.querySelector('.over'); o.hidden = false; o.querySelector('strong').textContent = `${score} điểm`; o.querySelector('span').textContent = rec ? 'Kỷ lục mới của bạn!' : score > 0 ? 'Tay ném không tệ. Thử phá kỷ lục nhé?' : 'Lạnh tay quá phải không? Thử lại nào.'; o.querySelector('button').textContent = 'Chơi lại'; o.querySelector('button').focus({ preventScroll: true }); hud(); };
   const toss = (x, y) => { if (state !== 'play' || cool > 0) return; cool = .2; balls.push({ x0: W / 2 + (x - W / 2) * .15, y0: H * 1.05, x, y, t: 0 }); };
   function man(g, o) { ball(g, 0, -19, 21); ball(g, 0, -48, 15); g.fillStyle = '#e22f3c'; g.fillRect(-14, -40, 28, 6); g.fillStyle = '#10131c'; g.fillRect(-13, -65, 26, 4); g.fillStyle = '#5d6b8e'; g.fillRect(-9, -80, 18, 16); g.fillStyle = '#10131c'; disc(g, -5, -51, 2.6); disc(g, 5, -51, 2.6); g.fillStyle = '#ff8a2a'; tri(g, 0, -49, 0, -44, 12 * o.dir, -46); }
   function santa(g) { g.fillStyle = '#d62331'; disc(g, 0, -24, 25, 25); g.fillStyle = '#181a22'; g.fillRect(-24, -22, 48, 6); g.fillStyle = '#ffd34e'; g.fillRect(-5, -24, 10, 10); g.fillStyle = '#f3c3a0'; disc(g, 0, -56, 13); g.fillStyle = '#fff'; disc(g, 0, -47, 14, 11); g.fillStyle = '#d62331'; tri(g, -14, -64, 14, -64, 9, -88); g.fillStyle = '#fff'; g.fillRect(-16, -67, 32, 6); disc(g, 10, -88, 5); g.fillStyle = '#10131c'; disc(g, -5, -58, 2.2); disc(g, 5, -58, 2.2); }
@@ -28,7 +28,7 @@ export function snowballGame() {
     title: 'Ném tuyết', cursor: 'crosshair', wide: true,
     hud: `<dl class="score"><div><dt>Điểm</dt><dd id="s">0</dd></div><div><dt>Giây</dt><dd id="t">${TIME}</dd></div><div><dt>Kỷ lục</dt><dd id="b">0</dd></div></dl><div class="over"><strong>Sẵn sàng chưa?</strong><span>Chạm vào chỗ muốn ném. Bóng bay mất nửa giây, nhớ ném đón đầu!</span><button class="go" type="button">Bắt đầu</button></div>`,
     panel: `<p class="keys"><b class="w">Người tuyết +1</b> <b class="y">Chuông vàng +3</b> <b class="r">Ông già Noel −2</b></p>`,
-    mount(r) { el = r; r.querySelector('.go').onclick = start; hud(); },
+    mount(r) { el = r; r.querySelector('.go').onclick = () => { if (performance.now() - ended > 700) start(); }; hud(); },
     pointer(ty, x, y) { aim = { x, y }; if (ty === 'down') toss(x, y); },
     key(e) { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; aim ||= { x: W / 2, y: H * .6 }; if (d) { aim.x = clamp(aim.x + d[0] * 22, 0, W); aim.y = clamp(aim.y + d[1] * 18, 0, H); return true; } if (e.key === ' ' && state === 'play') { toss(aim.x, aim.y); return true; } },
     debug: () => ({ state, score, left, T: T.map(o => ({ x: o.x, y: laneY(o.lane), s: size(o), v: o.v * o.dir, k: o.k, dead: o.dead })) }), fast(n) { left = Math.min(left, n); },

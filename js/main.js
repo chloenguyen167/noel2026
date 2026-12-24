@@ -61,7 +61,7 @@ function vloop(now) {
 }
 const pt = ty => e => { const r = vc.getBoundingClientRect(); if (ty === 'down') { try { vc.setPointerCapture(e.pointerId); } catch { } } view?.pointer?.(ty, e.clientX - r.left, e.clientY - r.top); };
 vc.onpointerdown = pt('down'); vc.onpointermove = pt('move'); vc.onpointerup = vc.onpointercancel = pt('up');
-dlg.onkeydown = e => { if (e.key === ' ' && e.target.tagName === 'BUTTON') return; if (view?.key?.(e)) e.preventDefault(); };
+addEventListener('keydown', e => { if (!dlg.open || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; if (view?.key?.(e)) e.preventDefault(); });
 $('#close').onclick = () => dlg.close();
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 dlg.onclose = () => { timers.forEach(clearInterval); timers = []; view = null; hud.innerHTML = panel.innerHTML = ''; last = performance.now(); back?.focus({ preventScroll: true }); };
