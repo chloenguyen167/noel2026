@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Giáng sinh an lành 2026</title>
+<meta name="description" content="Một cây thông Noel dựng lên từ hàng nghìn ký tự trong đêm tuyết, và 5 hộp quà đang chờ bạn mở.">
+<meta property="og:title" content="Giáng sinh an lành 2026">
+<meta property="og:description" content="Một cây thông Noel dựng từ ký tự, và 5 hộp quà đang chờ bạn mở.">
+<meta name="theme-color" content="#020409">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Grenze+Gotisch:wght@500&family=JetBrains+Mono:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="Cây thông Noel bằng ký tự đang xoay trong đêm tuyết, có đèn vàng, trái châu đỏ và ngôi sao vàng trên đỉnh"></canvas>
+<header><h1>Giáng sinh <span>an lành</span></h1></header>
+<main id="gifts" aria-label="Năm hộp quà"></main>
+<footer><p id="hint" role="status">Phép màu đang dựng cây thông…</p><button id="skip" type="button">Bỏ qua</button></footer>
+<dialog id="dlg" aria-labelledby="title">
+  <div class="sheet">
+    <div class="top"><h2 id="title"></h2><button id="close" type="button">Đóng</button></div>
+    <div id="stage"><canvas id="view"></canvas><div id="hud"></div></div>
+    <div id="panel"></div>
+  </div>
+</dialog>
+<noscript>Trang này cần JavaScript để dựng cây thông.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
